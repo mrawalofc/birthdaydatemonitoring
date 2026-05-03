@@ -1,0 +1,158 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Connectivity Test
+    match /test/connection {
+      allow get: if true;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && 
+             request.auth.token.email_verified == true && 
+             (request.auth.token.email.lower() == 'mrawalyt74@gmail.com' || 
+              request.auth.token.email.lower() == 'mimrawalyt74@gmail.com' ||
+              request.auth.token.email.lower() == 'nisitaappi76@gmail.com');
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+
+    // Helper for chat messages
+    function isValidMessage(data) {
+      return data.keys().hasAll(['text', 'senderId', 'senderName', 'timestamp', 'senderPhoto']) &&
+             data.keys().size() == 5 &&
+             data.text is string && data.text.size() <= 1000 &&
+             data.senderId is string && data.senderId == request.auth.uid &&
+             data.senderName is string && data.senderName.size() <= 50 &&
+             (data.senderPhoto == null || (data.senderPhoto is string && data.senderPhoto.size() <= 2000)) &&
+             data.timestamp == request.time;
+    }
+
+    match /chat_messages/{messageId} {
+      allow list: if isSignedIn();
+      allow get: if isSignedIn() && isValidId(messageId);
+      allow create: if isSignedIn() && isValidId(messageId) && isValidMessage(incoming());
+      allow delete: if isSignedIn() && isValidId(messageId) && (existing().senderId == request.auth.uid || isAdmin());
+    }
+
+    // Helper for typing status
+    function isValidTypingStatus(data) {
+      return data.keys().hasAll(['isTyping', 'userName', 'lastUpdated']) &&
+             (data.keys().size() == 3) &&
+             data.isTyping is bool &&
+             data.userName is string && data.userName.size() <= 50 &&
+             data.lastUpdated == request.time;
+    }
+
+    match /typing_status/{userId} {
+      allow read: if isSignedIn() && isValidId(userId);
+      allow list: if isSignedIn();
+      allow write: if isSignedIn() && isValidId(userId) && request.auth.uid == userId && isValidTypingStatus(incoming());
+    }
+
+    // Helper for user presence
+    function isValidUserPresence(data) {
+      return data.keys().hasAll(['isOnline', 'lastSeen', 'userName', 'photoURL']) &&
+             data.keys().size() == 4 &&
+             data.isOnline is bool &&
+             data.userName is string && data.userName.size() <= 50 &&
+             (data.photoURL == null || (data.photoURL is string && data.photoURL.size() <= 2000)) &&
+             data.lastSeen == request.time;
+    }
+
+    match /user_presence/{userId} {
+      allow read: if isSignedIn() && isValidId(userId);
+      allow list: if isSignedIn();
+      allow write: if isSignedIn() && isValidId(userId) && request.auth.uid == userId && isValidUserPresence(incoming());
+    }
+
+    // Helper for family members
+    function isValidFamilyMember(data) {
+      return data.keys().hasAll(['id', 'name', 'relation', 'birthday', 'createdAt']) &&
+             data.keys().size() == 5 &&
+             data.id is string && data.id.size() <= 128 &&
+             data.name is string && data.name.size() <= 100 &&
+             data.relation is string && data.relation.size() <= 50 &&
+             data.birthday is string && data.birthday.size() <= 20 &&
+             data.createdAt is number;
+    }
+
+    // Helper for countdown events
+    function isValidCountdownEvent(data) {
+      return data.keys().hasAll(['id', 'name', 'date', 'icon']) &&
+             (data.keys().size() >= 4 && data.keys().size() <= 5) &&
+             data.id is string && data.id.size() <= 128 &&
+             data.name is string && data.name.size() <= 100 &&
+             data.date is string && data.date.size() <= 20 &&
+             data.icon is string && data.icon.size() <= 10 &&
+             (!data.keys().hasAny(['isMain']) || data.isMain is bool);
+    }
+
+    // Helper for moments
+    function isValidMoment(data) {
+      return data.keys().hasAll(['id', 'date', 'titleBN', 'titleEN', 'descriptionBN', 'descriptionEN', 'iconId', 'color', 'createdAt']) &&
+             (data.keys().size() == 9 || (data.keys().size() == 10 && data.keys().hasAll(['photos']))) &&
+             data.id is string && data.id.size() <= 128 &&
+             data.date is string && data.date.size() <= 100 &&
+             data.titleBN is string && data.titleBN.size() <= 200 &&
+             data.titleEN is string && data.titleEN.size() <= 200 &&
+             data.descriptionBN is string && data.descriptionBN.size() <= 2000 &&
+             data.descriptionEN is string && data.descriptionEN.size() <= 2000 &&
+             data.iconId is string && data.iconId.size() <= 50 &&
+             data.color is string && data.color.size() <= 100 &&
+             data.createdAt is number &&
+             (!data.keys().hasAll(['photos']) || (data.photos is list && data.photos.size() <= 3));
+    }
+
+    // Helper for albums
+    function isValidAlbum(data) {
+      return data.keys().hasAll(['id', 'name', 'photos', 'createdAt']) &&
+             (data.keys().size() == 4 || (data.keys().size() == 5 && data.keys().hasAll(['description']))) &&
+             data.id is string && data.id.size() <= 128 &&
+             data.name is string && data.name.size() <= 100 &&
+             data.photos is list && data.photos.size() <= 50 &&
+             data.createdAt is string && data.createdAt.size() <= 50 &&
+             (!data.keys().hasAll(['description']) || (data.description is string && data.description.size() <= 500));
+    }
+
+    match /users/{userId} {
+      match /family/{memberId} {
+        allow read: if isSignedIn() && isValidId(userId) && isValidId(memberId) && request.auth.uid == userId;
+        allow list: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+        allow write: if isSignedIn() && isValidId(userId) && isValidId(memberId) && request.auth.uid == userId && isValidFamilyMember(incoming());
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(memberId) && request.auth.uid == userId;
+      }
+      match /milestones/{eventId} {
+        allow read: if isSignedIn() && isValidId(userId) && isValidId(eventId) && request.auth.uid == userId;
+        allow list: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+        allow write: if isSignedIn() && isValidId(userId) && isValidId(eventId) && request.auth.uid == userId && isValidCountdownEvent(incoming());
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(eventId) && request.auth.uid == userId;
+      }
+      match /moments/{momentId} {
+        allow read: if isSignedIn() && isValidId(userId) && isValidId(momentId) && request.auth.uid == userId;
+        allow list: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+        allow write: if isSignedIn() && isValidId(userId) && isValidId(momentId) && request.auth.uid == userId && isValidMoment(incoming());
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(momentId) && request.auth.uid == userId;
+      }
+      match /albums/{albumId} {
+        allow read: if isSignedIn() && isValidId(userId) && isValidId(albumId) && request.auth.uid == userId;
+        allow list: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+        allow write: if isSignedIn() && isValidId(userId) && isValidId(albumId) && request.auth.uid == userId && isValidAlbum(incoming());
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(albumId) && request.auth.uid == userId;
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Remix: Love World",
+  "description": "A beautiful, interactive romantic message app with animations, language support, and a heartfelt slideshow.",
+  "requestFramePermissions": [
+    "geolocation"
+  ],
+  "majorCapabilities": []
+}

@@ -1,0 +1,122 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Outfit:wght@100..900&family=Inter:wght@100..900&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Outfit", "Inter", "Hind Siliguri", "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Playfair Display", "Great Vibes", serif;
+}
+
+@layer base {
+  body {
+    @apply min-h-screen overflow-x-hidden text-white bg-[#1a0a2e];
+    background: linear-gradient(135deg, #1a0a2e 0%, #4a1942 25%, #893168 50%, #c44569 75%, #f8b500 100%);
+    background-size: 400% 400%;
+    animation: gradientBG 15s ease infinite;
+  }
+}
+
+@keyframes gradientBG {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes floatUp {
+  0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 0.8; }
+  100% { transform: translateY(-100vh) rotate(360deg) scale(0.5); opacity: 0; }
+}
+
+@keyframes sparkle {
+  0%, 100% { opacity: 0; transform: scale(0); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes glow {
+  from { text-shadow: 0 0 20px rgba(255,105,180,0.8), 0 0 40px rgba(255,105,180,0.5); }
+  to { text-shadow: 0 0 30px rgba(255,105,180,1), 0 0 60px rgba(255,105,180,0.8), 0 0 80px rgba(255,20,147,0.6); }
+}
+
+@keyframes heartBeat {
+  0%, 100% { transform: rotate(-45deg) scale(1); }
+  14% { transform: rotate(-45deg) scale(1.1); }
+  28% { transform: rotate(-45deg) scale(1); }
+  42% { transform: rotate(-45deg) scale(1.1); }
+  70% { transform: rotate(-45deg) scale(1); }
+}
+
+@keyframes roseSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes moonPulse {
+  from { box-shadow: 0 0 60px rgba(255,236,179,0.8); }
+  to { box-shadow: 0 0 90px rgba(255,236,179,1); }
+}
+
+@keyframes wingFlap {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0.2); }
+}
+
+@keyframes steamRise {
+  0% { transform: translateY(0) scale(1); opacity: 0.6; }
+  100% { transform: translateY(-30px) scale(0.5); opacity: 0; }
+}
+
+@keyframes colorWave {
+  0%, 100% { color: #ff6b9d; text-shadow: 0 0 10px rgba(255,107,157,0.5); }
+  20% { color: #c44569; text-shadow: 0 0 10px rgba(196,69,105,0.5); }
+  40% { color: #f8b500; text-shadow: 0 0 10px rgba(248,181,0,0.5); }
+  60% { color: #ff6b9d; text-shadow: 0 0 10px rgba(255,107,157,0.5); }
+  80% { color: #e056fd; text-shadow: 0 0 10px rgba(224,86,253,0.5); }
+}
+
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  10% { transform: scale(1.1); }
+  20% { transform: scale(1); }
+  30% { transform: scale(1.1); }
+  40% { transform: scale(1); }
+}
+
+@keyframes loveGlow {
+  from { filter: drop-shadow(0 0 10px rgba(255,20,147,0.5)); }
+  to { filter: drop-shadow(0 0 30px rgba(255,20,147,1)); }
+}
+
+@keyframes fadeInOut {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+@keyframes cornerPulse {
+  0%, 100% { transform: scale(1); opacity: 0.6; }
+  50% { transform: scale(1.2); opacity: 1; }
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-15px); }
+}
+
+@keyframes floatEmoji {
+  0%, 100% { transform: translate(0,0) rotate(0deg); }
+  25% { transform: translate(20px,-30px) rotate(10deg); }
+  50% { transform: translate(-10px,-50px) rotate(-5deg); }
+  75% { transform: translate(15px,-20px) rotate(5deg); }
+}
+
+@keyframes cardRotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-float-up { animation: floatUp linear infinite; }
+.animate-sparkle { animation: sparkle ease-in-out infinite; }
+.animate-love-glow { animation: loveGlow 2s ease-in-out infinite alternate; }
+.animate-wing-flap { animation: wingFlap 0.6s ease-in-out infinite alternate; }
+.animate-steam-rise { animation: steamRise 2s ease-in-out infinite; }
+.animate-color-wave { animation: colorWave 3s ease-in-out infinite; }
+.animate-corner-pulse { animation: cornerPulse 2s ease-in-out infinite; }
+.animate-float-emoji { animation: floatEmoji 10s ease-in-out infinite; }
